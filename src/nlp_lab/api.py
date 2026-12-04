@@ -1,5 +1,7 @@
 import json
+import logging
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import joblib
 from fastapi import FastAPI, HTTPException
@@ -7,7 +9,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from nlp_lab.agent import SupportAgent
+from nlp_lab.cloud_assistant import AssistantUnavailable, create_cloud_assistant
 from nlp_lab.config import METRICS_PATH, MODEL_PATH, ROOT
+from nlp_lab.retrieval import KnowledgeRetriever
+
+logger = logging.getLogger(__name__)
 
 
 class PredictRequest(BaseModel):
@@ -32,10 +38,29 @@ class AgentRequest(BaseModel):
         return value
 
 
+class ConversationTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class AssistantRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    history: list[ConversationTurn] = Field(default_factory=list, max_length=8)
+
+    @field_validator("text")
+    @classmethod
+    def reject_blank_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("O texto não pode conter apenas espaços.")
+        return value
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.model = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
     app.state.agent = SupportAgent()
+    app.state.retriever = KnowledgeRetriever()
+    app.state.cloud_assistant = create_cloud_assistant()
     yield
 
 
@@ -73,7 +98,18 @@ def comparison():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_loaded": MODEL_PATH.exists()}
+    return {"status": "ok", "model_loaded": MODEL_PATH.exists(),
+            "assistant_configured": getattr(app.state, "cloud_assistant", None) is not None}
+
+
+@app.get("/api/assistant/status")
+def assistant_status():
+    assistant = getattr(app.state, "cloud_assistant", None)
+    return {
+        "configured": assistant is not None,
+        "provider": "Google Gemini" if assistant else None,
+        "model": assistant.model if assistant else None,
+    }
 
 
 @app.post("/predict")
@@ -97,6 +133,38 @@ def agent(request: AgentRequest):
     model = getattr(app.state, "model", None)
     intent = str(model.predict([request.text])[0]) if model is not None else None
     return app.state.agent.run(request.text, intent)
+
+
+@app.post("/api/assistant")
+def hosted_assistant(request: AssistantRequest):
+    """Gera respostas no provedor hospedado; a chave fica somente no servidor."""
+    assistant = getattr(app.state, "cloud_assistant", None)
+    if assistant is None:
+        raise HTTPException(
+            status_code=503,
+            detail="IA ainda não configurada no servidor. Defina GEMINI_API_KEY no ambiente do backend.",
+        )
+
+    deterministic = app.state.agent.run(request.text)
+    if deterministic["route"] in {"human_or_emergency", "booking_demo"}:
+        return {**deterministic, "provider": "local-policy", "model": None, "latency_ms": 0}
+
+    evidence = app.state.retriever.search(request.text, top_k=3)
+    history = [turn.model_dump() for turn in request.history]
+    try:
+        result = assistant.answer(request.text.strip(), history, evidence)
+    except AssistantUnavailable as exc:
+        logger.warning("Hosted assistant request failed (%s)", type(exc).__name__)
+        raise HTTPException(status_code=503, detail=str(exc)) from None
+
+    return {
+        **result,
+        "provider": "gemini",
+        "route": "grounded_generation",
+        "action": "retrieve_and_generate",
+        "sources": [item["id"] for item in evidence],
+        "evidence_found": bool(evidence),
+    }
 
 
 app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")

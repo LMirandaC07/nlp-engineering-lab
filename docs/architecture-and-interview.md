@@ -5,14 +5,15 @@
 - **Preparação de dados:** valida colunas, classes e duplicatas antes do split estratificado.
 - **Classificação:** TF-IDF com n-gramas alimenta Dummy, Naive Bayes, Logistic Regression e Linear SVM. O Macro F1 é usado para comparar classes com o mesmo peso.
 - **Busca:** TF-IDF recupera FAQs locais, retorna a fonte selecionada ou se abstém. FastEmbed com MiniLM multilíngue é uma alternativa experimental avaliada offline.
-- **Fluxo de atendimento:** regras locais selecionam busca, simulação de agendamento ou encaminhamento de urgência. As decisões podem ser inspecionadas sem depender de um serviço externo.
-- **API e interface:** FastAPI valida entradas e serve a interface estática; MLflow registra experimentos localmente.
+- **Geração:** a rota `POST /api/assistant` recebe a mensagem e até oito mensagens de contexto. O servidor busca trechos relevantes e envia pergunta, histórico e evidências ao Gemini. A chave fica no ambiente do backend.
+- **Política de atendimento:** regras locais interrompem o fluxo generativo para urgências reconhecidas e respondem a pedidos de agendamento como simulação. Elas não confirmam uma consulta real.
+- **API e interface:** FastAPI valida entradas, serve a interface e conecta navegador, recuperação local e provedor hospedado; MLflow registra experimentos de ML localmente.
 
 ## Decisões e limites
 
 O baseline lexical é rápido, barato e fácil de entender. Embeddings foram incluídos como comparação, mas ficaram abaixo de TF-IDF no holdout sintético atual. Os conjuntos são pequenos e artificiais, por isso as métricas servem para verificar o pipeline e orientar estudo, não para prever desempenho real.
 
-A simulação de agendamento não salva informações nem cria um compromisso. O encaminhamento de urgência não faz triagem clínica. As respostas vêm de uma base demonstrativa curta.
+A simulação de agendamento não salva informações nem cria um compromisso. O encaminhamento de urgência usa regras demonstrativas e não faz triagem clínica. O RAG fornece contexto e fontes, mas não garante que toda resposta generativa esteja correta; por isso a interface identifica fontes e o prompt limita afirmações sobre a clínica.
 
 ## Perguntas prováveis
 
@@ -38,7 +39,15 @@ Eu ampliaria os exemplos revisados por pessoas, manteria um conjunto de teste se
 
 **Como trata uma pergunta sem resposta cadastrada?**
 
-A busca se abstém quando a pontuação fica abaixo do limiar e informa que não encontrou informação suficiente, em vez de inventar conteúdo.
+A busca não envia evidências quando a pontuação fica abaixo do limiar. A instrução do sistema orienta o Gemini a dizer que a informação específica da clínica não está disponível, em vez de inventar horário ou preço.
+
+**Onde o modelo roda?**
+
+O modelo é servido pelo provedor. O navegador chama nossa API; o backend faz a chamada ao Gemini usando uma chave de servidor. Assim, o cliente não instala o modelo e não recebe a chave.
+
+**O que acontece se a API do modelo falhar?**
+
+A API converte indisponibilidade, limite de uso, credencial recusada e timeout em mensagens controladas. O histórico é mantido apenas na sessão do navegador e enviado ao backend a cada turno; não há banco de conversas.
 
 **O que faria antes de usar em uma clínica?**
 

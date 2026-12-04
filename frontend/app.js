@@ -1,6 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { busy: false };
+const state = { busy: false, history: [] };
 const historyEl = $("#chatHistory");
 
 function toast(message) {
@@ -28,8 +28,12 @@ $$('[data-open-view]').forEach(button => button.addEventListener("click", () => 
 async function loadDashboard() {
   const conn = $("#connectionText");
   try {
-    const [health, dashboard] = await Promise.all([api("/health"), api("/api/dashboard")]);
+    const [health, dashboard, assistant] = await Promise.all([api("/health"), api("/api/dashboard"), api("/api/assistant/status")]);
     conn.textContent = "API conectada"; $(".connection").classList.add("online");
+    $("#modeLabel").textContent = assistant.configured ? `${assistant.provider} · NUVEM` : "IA NÃO CONFIGURADA";
+    $(".composer-footer > span").innerHTML = assistant.configured
+      ? '<span class="tiny-spark">✦</span> Gemini no backend · respostas com contexto local'
+      : '<span class="tiny-spark">✦</span> Configure GEMINI_API_KEY no servidor para ativar a IA';
     $("#modelName").textContent = dashboard.selected_model || (health.model_loaded ? "Modelo carregado" : "Modelo indisponível");
     const f1 = dashboard.test_macro_f1;
     $("#f1Value").textContent = Number.isFinite(f1) ? f1.toFixed(3) : "—";
@@ -71,15 +75,17 @@ function updatePipeline(result) {
   const steps = $$(".pipeline-step"); steps.forEach(step => step.classList.remove("current", "complete"));
   steps.forEach((step, index) => { step.classList.add(index === 3 ? "complete" : "complete"); });
   $("#routeResult").classList.remove("hidden");
-  const labels = { retrieval: "Recuperação de conhecimento", booking_demo: "Agendamento demonstrativo", human_or_emergency: "Encaminhamento de urgência" };
+  const labels = { retrieval: "Recuperação de conhecimento", grounded_generation: "Resposta gerada com contexto", booking_demo: "Agendamento demonstrativo", human_or_emergency: "Encaminhamento de urgência" };
   $("#routeName").textContent = labels[result.route] || result.route || "Resposta processada";
-  let actionLabel = result.action || "";
+  let actionLabel = result.action === "retrieve_and_generate"
+    ? `Gemini no backend${result.model ? ` · ${result.model}` : ""}`
+    : (result.action || "");
   const evidenceSource = result.sources?.[0];
   if (!actionLabel && result.evidence_found === false) actionLabel = "Busca local · sem evidência";
   else if (!actionLabel && result.route === "human_or_emergency") actionLabel = "Encaminhamento local · urgência";
   else if (!actionLabel && evidenceSource) actionLabel = `Busca local · ${evidenceSource}`;
   $("#actionName").textContent = actionLabel || "Nenhuma ação adicional";
-  $("#pipelineMode").textContent = "LOCAL";
+  $("#pipelineMode").textContent = result.provider === "gemini" ? "GEMINI API" : "POLÍTICA LOCAL";
 }
 async function submitChat(text) {
   if (!text.trim() || state.busy) return;
@@ -88,8 +94,11 @@ async function submitChat(text) {
   appendMessage("user", text.trim());
   const waiting = document.createElement("div"); waiting.className = "chat-message assistant"; waiting.innerHTML = '<span class="message-avatar">✳</span><div class="message-bubble">Analisando a mensagem…</div>'; historyEl.append(waiting);
   try {
-    const result = await api("/agent", { method: "POST", body: JSON.stringify({ text: text.trim() }) });
+    const userText = text.trim();
+    const result = await api("/api/assistant", { method: "POST", body: JSON.stringify({ text: userText, history: state.history }) });
     waiting.remove(); appendMessage("assistant", result.answer || "A API não retornou uma resposta.", result.sources || []); updatePipeline(result);
+    state.history.push({ role: "user", content: userText }, { role: "assistant", content: result.answer || "" });
+    state.history = state.history.slice(-8);
   } catch (error) { waiting.remove(); appendMessage("assistant", `Não foi possível concluir a solicitação: ${errorMessage(error)}`); toast(errorMessage(error)); }
   finally { state.busy = false; $$(".send-button").forEach(button => button.disabled = false); $("#chatInput").focus(); }
 }

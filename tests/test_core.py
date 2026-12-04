@@ -89,3 +89,36 @@ def test_api_health_and_validation():
         assert "não é probabilidade" in prediction.json()["score_semantics"]
         assert client.post("/agent", json={"text": "marcar consulta"}).status_code == 200
         assert client.post("/agent", json={"text": " "}).status_code == 422
+
+
+def test_hosted_assistant_reports_missing_server_key(monkeypatch):
+    monkeypatch.setattr("nlp_lab.api.create_cloud_assistant", lambda: None)
+    with TestClient(app) as client:
+        assert client.get("/api/assistant/status").json()["configured"] is False
+        response = client.post("/api/assistant", json={"text": "Olá"})
+        assert response.status_code == 503
+        assert "GEMINI_API_KEY" in response.json()["detail"]
+
+
+def test_hosted_assistant_uses_server_provider_and_retrieved_context(monkeypatch):
+    class FakeCloudAssistant:
+        model = "test-model"
+
+        def answer(self, message, history, evidence):
+            assert message == "Quais são os horários da clínica?"
+            assert history == [{"role": "user", "content": "Oi"}]
+            assert evidence and evidence[0]["id"] == "horarios-gerais"
+            return {"answer": "A base demonstrativa não informa expediente real.",
+                    "model": self.model, "latency_ms": 1.0}
+
+    monkeypatch.setattr("nlp_lab.api.create_cloud_assistant", FakeCloudAssistant)
+    with TestClient(app) as client:
+        response = client.post("/api/assistant", json={
+            "text": "Quais são os horários da clínica?",
+            "history": [{"role": "user", "content": "Oi"}],
+        })
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["provider"] == "gemini"
+        assert payload["model"] == "test-model"
+        assert payload["sources"] == ["horarios-gerais"]

@@ -13,16 +13,19 @@ Para configurar em outro computador:
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
+Copy-Item .env.example .env
 python -m nlp_lab.train
 uvicorn nlp_lab.api:app --reload
 ```
 
+Coloque sua chave em `GEMINI_API_KEY` no `.env`. O `.env` é ignorado pelo Git. Em hospedagem, cadastre a chave como segredo do backend. Não cole a chave no navegador nem em arquivos versionados. O endpoint `/api/assistant/status` mostra se a integração está configurada.
+
 ## Teste rápido pela interface
 
-1. Pergunte “Quais são os horários da clínica?”. A resposta deve citar `horarios-gerais` e avisar que a base não contém expediente real.
+1. Pergunte “Quais são os horários da clínica?”. Com a chave configurada, a resposta do Gemini deve citar `horarios-gerais` e avisar que a base não contém expediente real.
 2. Pergunte “Quero agendar uma consulta”. A interface deve informar que nenhuma consulta foi marcada.
 3. Pergunte sobre dificuldade para respirar. O fluxo deve encaminhar para atendimento veterinário de urgência.
-4. Pergunte “Qual é a capital da Mongólia?”. A busca deve dizer que não encontrou informação suficiente.
+4. Pergunte “Qual é a capital da Mongólia?”. O Gemini pode responder a pergunta geral, mas não deve inventar informações específicas da clínica quando a busca não encontrar fontes.
 5. No **Classificador**, envie “Quero marcar uma consulta para meu cachorro”. A previsão esperada é `agendamento`.
 
 ## Reproduzir e estudar

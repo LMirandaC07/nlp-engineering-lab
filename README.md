@@ -1,61 +1,63 @@
 # NLP Engineering Lab
 
-Laboratório local de **Processamento de Linguagem Natural e Machine Learning**, com interface em português. O projeto combina classificação de intenções, busca de FAQs, regras explícitas de atendimento, avaliação e API. As mensagens e respostas veterinárias são sintéticas e servem apenas para demonstração.
+Aplicação demonstrativa de NLP e IA generativa em português. O site é servido por uma API FastAPI; o backend pode rodar localmente durante o desenvolvimento ou em um servidor hospedado. As mensagens do chat são enviadas pelo backend ao Gemini, e o navegador nunca recebe a chave da API. A resposta usa trechos recuperados de uma base local de conhecimento (RAG).
 
-## Funcionalidades
+## O que o projeto demonstra
 
-- Validação e limpeza de um conjunto sintético com 96 mensagens e oito intenções.
-- Comparação de Dummy, Naive Bayes, Logistic Regression e Linear SVM com TF-IDF.
-- Métricas de classificação, matriz de confusão e exemplos de erro; treinamento reproduzível com seed fixa.
-- Rastreamento local opcional dos experimentos com MLflow.
-- API FastAPI com endpoints de classificação, busca e fluxo local de atendimento.
-- Busca de FAQs por TF-IDF, com identificação da fonte e abstinência quando não há evidência suficiente.
-- Comparação experimental da busca TF-IDF com embeddings multilíngues FastEmbed/ONNX.
-- Avaliação offline da classificação, busca e roteamento local.
-- Interface web servida pelo próprio FastAPI; não precisa de Node.js.
+- Classificação de intenções com TF-IDF, comparação de modelos e métricas por classe.
+- Recuperação de conhecimento com fontes e avaliação offline.
+- Chat com Gemini no backend, histórico curto de conversa e recuperação de contexto local.
+- Regras determinísticas para encaminhamento demonstrativo de urgência e simulação de agendamento.
+- API FastAPI, interface web, tratamento de erros e configuração por variáveis de ambiente.
+- Experimentos locais de classificação e recuperação registrados com MLflow.
 
-## Executar no Windows
+O conteúdo da clínica é sintético. A aplicação não faz diagnóstico, não substitui atendimento profissional e não agenda consultas reais.
 
-Requer Python 3.11 ou superior.
+## Rodar para desenvolvimento no Windows
+
+Requer Python 3.11 ou superior e uma chave Gemini configurada somente no backend.
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
+Copy-Item .env.example .env
+```
+
+Abra `.env` e coloque sua chave em `GEMINI_API_KEY`. Não compartilhe esse arquivo nem o envie ao GitHub. Depois:
+
+```powershell
+python -m nlp_lab.train
+uvicorn nlp_lab.api:app --reload
+```
+
+Abra `http://127.0.0.1:8000/`. Mesmo nesse modo, a inferência do Gemini acontece no backend e usa internet; não baixa nem executa o modelo no navegador.
+
+## Arquitetura para publicar o site
+
+```text
+Navegador → site estático servido pela API
+          → POST /api/assistant (mensagem + histórico curto)
+          → guardrails locais e busca TF-IDF na base
+          → Gemini API chamada pelo backend
+          → resposta + fontes → navegador
+```
+
+Para oferecer o site publicamente, publique o container FastAPI em um host e configure `GEMINI_API_KEY` como segredo/variável de ambiente desse serviço. Não coloque a chave em `frontend/`, no JavaScript, no HTML nem no repositório. `GEMINI_MODEL` e `GEMINI_TIMEOUT_SECONDS` são opcionais. O endpoint `/health` informa se a IA está configurada sem expor a credencial.
+
+O repositório fica pronto para essa arquitetura, mas isso não significa que já exista um deploy público: ainda é preciso escolher/conectar uma hospedagem e cadastrar nela o segredo. A cota gratuita do provedor e os limites do host podem variar.
+
+## Machine Learning e avaliação
+
+```powershell
 python -m nlp_lab.train
 python -m nlp_lab.eval_retrieval
 python -m nlp_lab.eval_agent
 pytest
-uvicorn nlp_lab.api:app --reload
 ```
 
-Abra `http://127.0.0.1:8000/` para usar a interface ou `http://127.0.0.1:8000/docs` para explorar a API.
+O conjunto do classificador tem 96 exemplos sintéticos; seu resultado de teste não representa desempenho em produção. Os testes offline cobrem a lógica local. A qualidade das respostas generativas precisa de avaliações próprias e revisão humana antes de qualquer uso real.
 
-O VS Code possui tarefas de instalação, treinamento, avaliação e inicialização da API. Consulte o [guia local](docs/guia-local-ide.md) para configurar o editor e repetir a demonstração.
-
-## Arquitetura
-
-```text
-CSV sintético → validação e deduplicação → split estratificado
-              → TF-IDF + classificadores → métricas, MLflow e artefatos → FastAPI /predict
-
-Pergunta → regras locais → FAQ TF-IDF com fonte
-                         → simulação de agendamento
-                         → encaminhamento de urgência
-```
-
-Veja [arquitetura e perguntas de entrevista](docs/architecture-and-interview.md), o [relatório técnico](docs/technical-report.md) e o [roteiro de demonstração](docs/roteiro-demo-entrevista.md).
-
-## Resultados e limites
-
-No teste de 15 mensagens, o Linear SVM obteve Macro F1 de 0,296; foi selecionado usando validação, onde obteve 0,650. Naive Bayes obteve 0,404 no teste. O conjunto é muito pequeno, sintético e instável; esses números não demonstram generalização.
-
-No holdout sintético de dez consultas, TF-IDF obteve Recall@1 de 0,875 e acurácia de abstinência de 1,00. FastEmbed/MiniLM obteve 0,625 e 1,00, respectivamente. TF-IDF permanece como padrão neste protótipo; essa comparação pequena não estabelece superioridade geral.
-
-O agente local encaminha urgências, busca uma resposta cadastrada ou simula um pedido de agendamento. Ele não diagnostica, não recomenda tratamento e não marca consultas reais. Consulte os detalhes em `artifacts/` e os limites no [resumo do projeto](docs/resumo-do-projeto.md).
-
-## Segurança e dados
-
-Não inclua dados pessoais. O projeto funciona localmente sem credenciais e não envia mensagens a serviços externos. Os dados de demonstração são fictícios.
+Veja [arquitetura e perguntas de entrevista](docs/architecture-and-interview.md), [guia local](docs/guia-local-ide.md), [relatório técnico](docs/technical-report.md) e [roteiro de demonstração](docs/roteiro-demo-entrevista.md).
 
 Licença MIT — consulte [LICENSE](LICENSE).
