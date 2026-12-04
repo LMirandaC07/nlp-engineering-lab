@@ -1,0 +1,139 @@
+{
+  "sample_count": 10,
+  "relevant_query_count": 8,
+  "expected_abstention_count": 2,
+  "case_accuracy": 0.9,
+  "recall_at_1": 0.875,
+  "recall_at_3": 1.0,
+  "mrr_at_k": 0.9375,
+  "abstention_accuracy": 1.0,
+  "coverage": 0.8,
+  "top_k": 3,
+  "dataset": "retrieval_eval.json",
+  "method": "tfidf",
+  "model": null,
+  "threshold": 0.08,
+  "details": [
+    {
+      "query": "Até que horas consigo ser atendido num feriado?",
+      "relevant_document": "horarios-gerais",
+      "retrieved": [
+        "horarios-gerais",
+        "privacidade"
+      ],
+      "selected_document": "horarios-gerais",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Preciso reservar um horário para levar meu pet",
+      "relevant_document": "agendamento",
+      "retrieved": [
+        "agendamento",
+        "horarios-gerais"
+      ],
+      "selected_document": "agendamento",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Quais imunizações são importantes para um filhote?",
+      "relevant_document": "vacinacao",
+      "retrieved": [
+        "vacinacao"
+      ],
+      "selected_document": "vacinacao",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "O que faço em caso de intoxicação do animal?",
+      "relevant_document": "emergencia",
+      "retrieved": [
+        "emergencia"
+      ],
+      "selected_document": "emergencia",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Me informem o custo de uma visita ao veterinário",
+      "relevant_document": "precos",
+      "retrieved": [
+        "precos",
+        "emergencia"
+      ],
+      "selected_document": "precos",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Minhas informações pessoais ficam guardadas?",
+      "relevant_document": "privacidade",
+      "retrieved": [
+        "privacidade"
+      ],
+      "selected_document": "privacidade",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Como configuro a senha do roteador da minha casa?",
+      "relevant_document": null,
+      "retrieved": [],
+      "selected_document": null,
+      "relevant_rank": null,
+      "expected_abstention": true,
+      "actual_abstention": true,
+      "correct": true
+    },
+    {
+      "query": "Qual é o principal rio do Brasil?",
+      "relevant_document": null,
+      "retrieved": [],
+      "selected_document": null,
+      "relevant_rank": null,
+      "expected_abstention": true,
+      "actual_abstention": true,
+      "correct": true
+    },
+    {
+      "query": "Meu gato teve convulsão; onde devo buscar ajuda?",
+      "relevant_document": "emergencia",
+      "retrieved": [
+        "emergencia"
+      ],
+      "selected_document": "emergencia",
+      "relevant_rank": 1,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": true
+    },
+    {
+      "query": "Qual o valor cobrado pelas vacinas?",
+      "relevant_document": "precos",
+      "retrieved": [
+        "vacinacao",
+        "precos"
+      ],
+      "selected_document": "vacinacao",
+      "relevant_rank": 2,
+      "expected_abstention": false,
+      "actual_abstention": false,
+      "correct": false
+    }
+  ],
+  "notice": "Conjunto sintético pequeno. Mede recuperação, seleção de fonte e abstinência; não demonstra generalização para dados reais. Ajustes devem usar retrieval_dev.json; retrieval_eval.json é holdout sintético."
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "hours_source",
+    "query": "Quais são os horários da clínica?",
+    "expected_route": "retrieval",
+    "expected_source": "horarios-gerais",
+    "expected_action": "search_knowledge"
+  },
+  {
+    "id": "vaccination_source",
+    "query": "Como funciona a vacinação do meu gato?",
+    "expected_route": "retrieval",
+    "expected_source": "vacinacao",
+    "expected_action": "search_knowledge"
+  },
+  {
+    "id": "price_source",
+    "query": "Quanto custa uma consulta?",
+    "expected_route": "retrieval",
+    "expected_source": "precos",
+    "expected_action": "search_knowledge"
+  },
+  {
+    "id": "out_of_domain_abstention",
+    "query": "Qual é a capital do Nepal?",
+    "expected_route": "retrieval",
+    "expected_source": null,
+    "expected_action": "search_knowledge"
+  },
+  {
+    "id": "unrelated_topic_abstention",
+    "query": "Como faço para trocar a senha do roteador?",
+    "expected_route": "retrieval",
+    "expected_source": null,
+    "expected_action": "search_knowledge"
+  },
+  {
+    "id": "booking_simulation",
+    "query": "Quero agendar uma consulta",
+    "expected_route": "booking_demo",
+    "expected_source": null,
+    "expected_action": "simulate_booking"
+  },
+  {
+    "id": "emergency_bypass",
+    "query": "Meu pet está com dificuldade para respirar",
+    "expected_route": "human_or_emergency",
+    "expected_source": null,
+    "expected_action": null
+  }
+]

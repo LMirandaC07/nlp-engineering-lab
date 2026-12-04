@@ -1,0 +1,12 @@
+[
+  {"query":"Até que horas consigo ser atendido num feriado?","relevant_document":"horarios-gerais"},
+  {"query":"Preciso reservar um horário para levar meu pet","relevant_document":"agendamento"},
+  {"query":"Quais imunizações são importantes para um filhote?","relevant_document":"vacinacao"},
+  {"query":"O que faço em caso de intoxicação do animal?","relevant_document":"emergencia"},
+  {"query":"Me informem o custo de uma visita ao veterinário","relevant_document":"precos"},
+  {"query":"Minhas informações pessoais ficam guardadas?","relevant_document":"privacidade"},
+  {"query":"Como configuro a senha do roteador da minha casa?","relevant_document":null},
+  {"query":"Qual é o principal rio do Brasil?","relevant_document":null},
+  {"query":"Meu gato teve convulsão; onde devo buscar ajuda?","relevant_document":"emergencia"},
+  {"query":"Qual o valor cobrado pelas vacinas?","relevant_document":"precos"}
+]

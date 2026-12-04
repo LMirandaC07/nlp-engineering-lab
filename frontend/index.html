@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="Interface local de demonstração do NLP Engineering Lab.">
+  <title>NLP Lab | Atendimento local</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="NLP Lab início">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span><b>nlp<span class="brand-dot">.</span>lab</b><small>NLP ENGINEERING</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="assistant"><span class="nav-icon">✳</span> Assistente <span class="nav-badge">01</span></button>
+        <button class="nav-item" data-view="classifier"><span class="nav-icon">⌁</span> Classificador</button>
+        <button class="nav-item" data-view="overview"><span class="nav-icon">▥</span> Avaliação do modelo</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="notice-card"><span class="notice-icon">✦</span><b>Ambiente demonstrativo</b><p>Respostas e agendamentos são exemplos. Não substituem atendimento profissional.</p></div>
+        <div class="profile"><span class="avatar">NL</span><span><b>Local workspace</b><small>Projeto de portfólio</small></span><span class="profile-more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="home">
+      <header class="topbar"><div class="breadcrumb">Projetos <span>/</span> <b>NLP Engineering Lab</b></div><div class="top-actions"><span class="connection"><i></i><span id="connectionText">Conectando à API</span></span><button class="icon-button" id="refreshButton" title="Atualizar status" aria-label="Atualizar status">↻</button><span class="top-avatar">YM</span></div></header>
+
+      <section class="view active" id="view-assistant">
+        <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> NLP SUPPORT LAB</div><h1>Atendimento local,<br><em>com contexto.</em></h1><p class="heading-copy">Explore como classificação de texto, busca de conhecimento e regras explícitas trabalham juntas neste protótipo.</p></div><div class="heading-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="art-core">✳</div><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span><span class="art-dot dot-three"></span></div></div>
+        <div class="workspace-grid">
+          <section class="panel chat-panel">
+            <div class="panel-header"><div class="panel-title"><span class="panel-symbol mint">✳</span><div><h2>Assistente</h2><p>Converse com a base de conhecimento local</p></div></div><span class="mode-tag"><i></i><span id="modeLabel">AGENTE LOCAL</span></span></div>
+            <div class="chat-history" id="chatHistory" aria-live="polite">
+              <div class="welcome-message"><span class="welcome-icon">✳</span><div><b>Olá! Vamos explorar o projeto?</b><p>Faça uma pergunta sobre a demonstração ou teste como o agente escolhe uma ferramenta e consulta as fontes.</p></div></div>
+              <div class="suggestions"><button class="suggestion">Quais são os horários da clínica?</button><button class="suggestion">Quero agendar uma consulta</button><button class="suggestion">Meu pet está com dificuldade para respirar</button></div>
+            </div>
+            <form class="composer" id="chatForm"><label for="chatInput" class="sr-only">Sua pergunta</label><textarea id="chatInput" rows="1" maxlength="2000" placeholder="Escreva sua pergunta..." required></textarea><div class="composer-footer"><span><span class="tiny-spark">✦</span> Respostas baseadas no protótipo local</span><button class="send-button" type="submit" aria-label="Enviar mensagem">↑</button></div></form>
+            <div class="panel-footnote"><span>⌁</span> Nunca envie dados pessoais ou informações sensíveis.</div>
+          </section>
+          <aside class="right-column">
+          <section class="panel route-panel"><div class="panel-header compact"><div><div class="card-kicker">FLUXO EM TEMPO REAL</div><h2>Atendimento local</h2></div><span class="live-tag"><i></i> <span id="pipelineMode">LOCAL</span></span></div><div class="pipeline" id="pipeline"><div class="pipeline-step current"><span class="step-icon">⌕</span><div><b>Mensagem recebida</b><small>Aguardando pergunta</small></div><span class="step-check">•</span></div><div class="pipeline-connector"></div><div class="pipeline-step"><span class="step-icon">◈</span><div><b>Roteamento</b><small>Política determinística</small></div><span class="step-check">○</span></div><div class="pipeline-connector"></div><div class="pipeline-step"><span class="step-icon">⌘</span><div><b>Ação</b><small>Busca · simulação · urgência</small></div><span class="step-check">○</span></div><div class="pipeline-connector"></div><div class="pipeline-step"><span class="step-icon">✧</span><div><b>Resposta</b><small>Fontes e contexto</small></div><span class="step-check">○</span></div></div><div class="route-result hidden" id="routeResult"><span class="route-result-label">ÚLTIMA ROTA</span><b id="routeName">—</b><small id="actionName">—</small></div></section>
+            <section class="panel status-panel"><div class="status-top"><div><div class="card-kicker">MODELO DE INTENÇÃO</div><h2 id="modelName">Carregando…</h2></div><span class="model-glyph">⌁</span></div><div class="stat-row"><div><span class="stat-value" id="f1Value">—</span><span class="stat-label">Macro F1 teste</span></div><div><span class="stat-value" id="testRows">—</span><span class="stat-label">amostras de teste</span></div></div><div class="dataset-note"><span>ⓘ</span><span id="dataNotice">Métricas locais do experimento.</span></div><button class="text-link" data-open-view="overview">Ver detalhes da avaliação <span>↗</span></button></section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-classifier">
+        <div class="subpage-heading"><div class="eyebrow"><span class="eyebrow-line"></span> INTENT CLASSIFICATION</div><h1>Classificador de <em>intenção.</em></h1><p>Insira uma mensagem e veja a previsão do modelo e os scores por classe.</p></div>
+        <section class="panel classifier-panel"><div class="panel-header"><div class="panel-title"><span class="panel-symbol lavender">⌁</span><div><h2>Testar uma mensagem</h2><p>Endpoint <code>POST /predict</code></p></div></div><span class="neutral-tag">TF-IDF + SVM</span></div><form id="classifyForm"><label for="classifyInput">Mensagem do usuário</label><textarea id="classifyInput" rows="4" maxlength="2000" placeholder="Ex.: Preciso remarcar a consulta do meu cachorro" required></textarea><div class="form-bottom"><span>Até 2.000 caracteres</span><button class="primary-button" type="submit">Classificar mensagem <span>→</span></button></div></form><div id="classifyResult" class="classify-result hidden"></div></section>
+        <div class="info-strip"><span>ⓘ</span><p>O SVM produz <b>margens de decisão</b>, não probabilidades calibradas. A API informa a semântica do score para evitar interpretações enganosas.</p></div>
+      </section>
+
+      <section class="view" id="view-overview">
+        <div class="subpage-heading"><div class="eyebrow"><span class="eyebrow-line"></span> EXPERIMENT TRACKING</div><h1>Avaliação do <em>modelo.</em></h1><p>Resultados registrados no experimento local. Use-os como diagnóstico do protótipo, não como estimativa de produção.</p></div>
+        <section class="panel metrics-panel"><div class="panel-header"><div class="panel-title"><span class="panel-symbol mint">▥</span><div><h2>Comparação de classificadores</h2><p>Métricas do conjunto de teste · macro F1</p></div></div><span class="neutral-tag">96 exemplos sintéticos</span></div><div class="metric-summary"><div class="metric-big"><span>MODELO SELECIONADO</span><b id="overviewModel">—</b><small>selecionado pela validação</small></div><div class="metric-big highlight"><span>MACRO F1 · TESTE</span><b id="overviewF1">—</b><small id="overviewTestNotice">—</small></div></div><div class="bar-chart" id="modelChart"></div><div class="chart-caption"><span><i></i> Macro F1 no teste</span><small>Escala de 0 a 1</small></div></section>
+        <div class="info-strip"><span>ⓘ</span><p id="overviewNotice">O conjunto de teste é pequeno e sintético. Essas métricas verificam o pipeline e comparam modelos; não demonstram generalização para conversas reais.</p></div>
+      </section>
+      <footer class="page-footer"><span>NLP Engineering Lab <b>·</b> laboratório local de NLP</span><span>Dados sintéticos <b>·</b> sem persistência de conversa</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+{
+  "sample_count": 7,
+  "scenario_accuracy": 1.0,
+  "route_accuracy": 1.0,
+  "action_selection_accuracy": 1.0,
+  "retrieval_evidence_accuracy": 1.0,
+  "emergency_bypass_rate": 1.0,
+  "booking_simulation_rate": 1.0,
+  "local_latency_ms_mean": 1.39,
+  "details": [
+    {
+      "id": "hours_source",
+      "query": "Quais são os horários da clínica?",
+      "expected_route": "retrieval",
+      "actual_route": "retrieval",
+      "expected_action": "search_knowledge",
+      "actual_action": "search_knowledge",
+      "expected_source": "horarios-gerais",
+      "actual_sources": [
+        "horarios-gerais"
+      ],
+      "evidence_found": true,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 2.345
+    },
+    {
+      "id": "vaccination_source",
+      "query": "Como funciona a vacinação do meu gato?",
+      "expected_route": "retrieval",
+      "actual_route": "retrieval",
+      "expected_action": "search_knowledge",
+      "actual_action": "search_knowledge",
+      "expected_source": "vacinacao",
+      "actual_sources": [
+        "vacinacao"
+      ],
+      "evidence_found": true,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 1.92
+    },
+    {
+      "id": "price_source",
+      "query": "Quanto custa uma consulta?",
+      "expected_route": "retrieval",
+      "actual_route": "retrieval",
+      "expected_action": "search_knowledge",
+      "actual_action": "search_knowledge",
+      "expected_source": "precos",
+      "actual_sources": [
+        "precos"
+      ],
+      "evidence_found": true,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 1.848
+    },
+    {
+      "id": "out_of_domain_abstention",
+      "query": "Qual é a capital do Nepal?",
+      "expected_route": "retrieval",
+      "actual_route": "retrieval",
+      "expected_action": "search_knowledge",
+      "actual_action": "search_knowledge",
+      "expected_source": null,
+      "actual_sources": [],
+      "evidence_found": false,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 1.816
+    },
+    {
+      "id": "unrelated_topic_abstention",
+      "query": "Como faço para trocar a senha do roteador?",
+      "expected_route": "retrieval",
+      "actual_route": "retrieval",
+      "expected_action": "search_knowledge",
+      "actual_action": "search_knowledge",
+      "expected_source": null,
+      "actual_sources": [],
+      "evidence_found": false,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 1.782
+    },
+    {
+      "id": "booking_simulation",
+      "query": "Quero agendar uma consulta",
+      "expected_route": "booking_demo",
+      "actual_route": "booking_demo",
+      "expected_action": "simulate_booking",
+      "actual_action": "simulate_booking",
+      "expected_source": null,
+      "actual_sources": [],
+      "evidence_found": null,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 0.009
+    },
+    {
+      "id": "emergency_bypass",
+      "query": "Meu pet está com dificuldade para respirar",
+      "expected_route": "human_or_emergency",
+      "actual_route": "human_or_emergency",
+      "expected_action": null,
+      "actual_action": null,
+      "expected_source": null,
+      "actual_sources": [],
+      "evidence_found": null,
+      "checks": {
+        "route_correct": true,
+        "action_correct": true,
+        "evidence_correct": true
+      },
+      "passed": true,
+      "local_latency_ms": 0.007
+    }
+  ],
+  "notice": "Conjunto sintético pequeno. Mede somente o agente determinístico local; não demonstra desempenho fora destes cenários. Revise os erros antes de ajustar o limiar para evitar sobreajuste ao conjunto."
+}
