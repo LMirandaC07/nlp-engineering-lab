@@ -43,9 +43,11 @@ Navegador → site estático servido pela API
           → resposta + fontes → navegador
 ```
 
-Para oferecer o site publicamente, publique o container FastAPI em um host e configure `GEMINI_API_KEY` como segredo/variável de ambiente desse serviço. Não coloque a chave em `frontend/`, no JavaScript, no HTML nem no repositório. `GEMINI_MODEL` e `GEMINI_TIMEOUT_SECONDS` são opcionais. O endpoint `/health` informa se a IA está configurada sem expor a credencial.
+### Publicar no Render
 
-O repositório fica pronto para essa arquitetura, mas isso não significa que já exista um deploy público: ainda é preciso escolher/conectar uma hospedagem e cadastrar nela o segredo. A cota gratuita do provedor e os limites do host podem variar.
+O arquivo `render.yaml` configura um Web Service Docker no plano gratuito, a rota de health check e o deploy automático depois que o CI passar. Para criar o serviço, conecte este repositório ao Render como um Blueprint e defina `GEMINI_API_KEY` nos segredos do serviço. A chave nunca deve ser colocada no repositório nem no frontend. O deploy só fica público depois de conectar a conta e cadastrar esse segredo.
+
+No plano gratuito, o serviço pode levar cerca de um minuto para acordar depois de 15 minutos sem tráfego. Consulte os [limites atuais do Render](https://render.com/docs/free). A cota do Gemini é independente e depende da conta e do modelo.
 
 Consulte [os controles e limites de segurança](docs/security.md), inclusive a configuração de rate limit e as proteções necessárias na hospedagem.
 

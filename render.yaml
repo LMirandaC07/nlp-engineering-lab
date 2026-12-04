@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nlp-engineering-lab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: ASSISTANT_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: ASSISTANT_GLOBAL_RATE_LIMIT_PER_MINUTE
+        value: "60"
