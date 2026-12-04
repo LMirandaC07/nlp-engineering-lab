@@ -107,6 +107,7 @@ app = FastAPI(
     title="NLP Engineering Lab",
     version="0.1.0",
     lifespan=lifespan,
+    telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False},
     docs_url=None if IS_PRODUCTION else "/docs",
     redoc_url=None if IS_PRODUCTION else "/redoc",
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
