@@ -3,6 +3,8 @@
 __pycache__/
 *.py[cod]
 .env
+.env.*
+!.env.example
 mlruns/
 artifacts/*.joblib
 !artifacts/intent_model.joblib

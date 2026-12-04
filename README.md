@@ -47,6 +47,8 @@ Para oferecer o site publicamente, publique o container FastAPI em um host e con
 
 O repositório fica pronto para essa arquitetura, mas isso não significa que já exista um deploy público: ainda é preciso escolher/conectar uma hospedagem e cadastrar nela o segredo. A cota gratuita do provedor e os limites do host podem variar.
 
+Consulte [os controles e limites de segurança](docs/security.md), inclusive a configuração de rate limit e as proteções necessárias na hospedagem.
+
 ## Machine Learning e avaliação
 
 ```powershell
